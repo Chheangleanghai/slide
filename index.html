@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#ededed;
+  font-family:sans-serif;
+}
+
+/* WRAPPER */
+.slider{
+  width:70%;
+  height: 80vh;;
+  position:relative;
+  overflow:hidden;
+  border-radius:22px;
+  box-shadow:0 30px 60px rgba(0,0,0,.4);
+}
+
+/* SLIDES */
+.slide{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  transition:opacity .6s ease;
+}
+
+.slide.active{
+  opacity:1;
+}
+
+/* IMAGE */
+.slide img{
+  width:100%;
+  height: 100%;
+  object-fit:cover;
+}
+
+/* CAPTION */
+.caption{
+  background:linear-gradient(transparent, rgba(0, 0, 0, 0.677));
+  padding:14px;
+  color:white;
+  position:absolute;
+  bottom:0;
+  width:100%;
+  border-radius:0 0 22px 22px;
+}
+
+/* BUTTONS */
+.nav{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  background:rgba(219, 219, 219, 0.886);
+  border:none;
+  border-radius:50%;
+  width:38px;
+  height:38px;
+  cursor:pointer;
+  font-size:18px;
+  display:grid;
+  place-items:center;
+  transition: all .4s ease;
+  color: rgba(0, 0, 0, 0.593);
+}
+
+.nav:hover{background:white; color: black;}
+.prev{left:10px}
+.next{right:10px}
+
+/* DOTS */
+.dots{
+  position:absolute;
+  display:flex;
+  gap:6px;
+  bottom:10px;
+  left:50%;
+  transform:translateX(-50%);
+}
+
+.dot{
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:#cbd5e1;
+  opacity: .5;
+  cursor:pointer;
+}
+
+.dot.active{
+  background:white;
+  opacity:1;
+}
+
+/* RESPONSIVE HEIGHT */
+@media (max-width:900px){
+  .slider {
+    height:450px;
+    width: 90%;
+  }
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="slider" id="slider">
+
+  <div class="slide active">
+    <img src="https://i.pinimg.com/736x/7c/c4/12/7cc4123cc9408325aa7d1ca189f96a0d.jpg">
+    <div class="caption">Beautiful mountains</div>
+  </div>
+
+  <div class="slide">
+    <img src="https://i.pinimg.com/1200x/d8/2e/98/d82e9889634bbe3524de0f08b3cc6c06.jpg">
+    <div class="caption">Cute dog</div>
+  </div>
+
+  <div class="slide">
+    <img src="https://i.pinimg.com/1200x/78/a4/e7/78a4e72ffed2f4601344d453bdcec5d4.jpg">
+    <div class="caption">Peaceful lake</div>
+  </div>
+
+  <button class="nav prev" id="prev">‹</button>
+  <button class="nav next" id="next">›</button>
+
+  <div class="dots" id="dots"></div>
+
+</div>
+
+<script>
+const slides = document.querySelectorAll(".slide");
+const prev = document.getElementById("prev");
+const next = document.getElementById("next");
+const dotsContainer = document.getElementById("dots");
+const slider = document.getElementById("slider");
+
+let index = 0;
+let timer;
+
+// ----- DOTS -----
+slides.forEach((_, i) => {
+  const dot = document.createElement("div");
+  dot.className = "dot" + (i === 0 ? " active" : "");
+  dot.addEventListener("click", () => goToSlide(i));
+  dotsContainer.appendChild(dot);
+});
+
+const dots = document.querySelectorAll(".dot");
+
+// ----- CHANGE SLIDE -----
+function goToSlide(i){
+  slides[index].classList.remove("active");
+  dots[index].classList.remove("active");
+
+  index = (i + slides.length) % slides.length;
+
+  slides[index].classList.add("active");
+  dots[index].classList.add("active");
+
+  restartAutoPlay();
+}
+
+next.addEventListener("click", () => goToSlide(index + 1));
+prev.addEventListener("click", () => goToSlide(index - 1));
+
+// ----- AUTO PLAY -----
+function startAutoPlay(){
+  timer = setInterval(() => goToSlide(index + 1), 3000);
+}
+
+function restartAutoPlay(){
+  clearInterval(timer);
+  startAutoPlay();
+}
+
+startAutoPlay();
+
+// ----- SWIPE (MOBILE) -----
+let startX = 0;
+
+slider.addEventListener("touchstart", e => {
+  startX = e.touches[0].clientX;
+});
+
+slider.addEventListener("touchend", e => {
+  const endX = e.changedTouches[0].clientX;
+  const diff = endX - startX;
+
+  if (diff > 50) goToSlide(index - 1);
+  if (diff < -50) goToSlide(index + 1);
+});
+</script>
+
+</body>
+</html>
